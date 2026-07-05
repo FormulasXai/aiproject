@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula X AI - CBSE Class 10 Formula Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #0099cc;
+            --dark: #0a0e27;
+            --darker: #050812;
+            --card: #1a1f3a;
+            --text: #e0e0e0;
+            --text-light: #a0a0a0;
+            --accent: #ff6b6b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,153,204,0.1));
+            border-bottom: 2px solid var(--primary);
+            padding: 2rem 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+
+        header .credit {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+            display: block;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .search-container {
+            margin: 2rem 0;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            max-width: 500px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid var(--primary);
+            background: var(--card);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+            border-color: var(--secondary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 2rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover {
+            background: rgba(0,212,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .formula-card {
+            background: var(--card);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formula-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .formula-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+            transform: translateY(-5px);
+        }
+
+        .formula-card:hover::before {
+            opacity: 1;
+        }
+
+        .formula-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formula-card .category {
+            display: inline-block;
+            background: rgba(0,212,255,0.1);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formula-content {
+            background: rgba(255,255,255,0.03);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: var(--primary);
+            overflow-x: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formula-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formula-variables {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .use-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: var(--dark);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .use-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0,212,255,0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            color: var(--accent);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(0,212,255,0.3);
+            background: rgba(0,212,255,0.05);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0,212,255,0.2);
+        }
+
+        .solve-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: var(--dark);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .solve-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(0,212,255,0.5);
+        }
+
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: rgba(0,212,255,0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .result-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .result-steps {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0,212,255,0.2);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .formulas-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚡ Formula X AI</h1>
+        <div class="credit">Made by Tejas Jindal (Xth-A)</div>
+        <div class="credit">Aarush Chhabra (Xth-A)</div>
+        <div class="credit">Vansh (Xth-A)</div>
+        <p>Smart CBSE Class 10 Formula Finder & Instant Solver</p>
+    </header>
+
+    <div class="container">
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search formulas by name or keyword...">
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-subject="Maths">📐 Mathematics</button>
+            <button class="tab-btn" data-subject="Science">🧪 Science</button>
+        </div>
+
+        <div class="formulas-grid" id="formulasGrid"></div>
+
+        <div class="empty-state hidden" id="emptyState">
+            <h3>No formulas found</h3>
+            <p>Try adjusting your search terms</p>
+        </div>
+    </div>
+
+    <div class="modal" id="solverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Formula Solver</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="inputFields"></div>
+            <button class="solve-btn" onclick="solveFormula()">Calculate Result</button>
+            <div class="result-box" id="resultBox">
+                <div class="result-label" id="resultLabel"></div>
+                <div class="result-value" id="resultValue"></div>
+                <div class="result-steps" id="resultSteps"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mathsFormulas = [
+            // CIRCLE
+            { id: 'm1', name: 'Area of Circle', category: 'Circle', formula: 'A = πr²', desc: 'Area of circle', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius (r)', unit: ''}], calc: (r) => (Math.PI * r * r).toFixed(4) },
+            { id: 'm2', name: 'Circumference', category: 'Circle', formula: 'C = 2πr', desc: 'Circumference of circle', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius (r)', unit: ''}], calc: (r) => (2 * Math.PI * r).toFixed(4) },
+            { id: 'm3', name: 'Arc Length', category: 'Circle', formula: 'l = (θ/360°) × 2πr', desc: 'Length of arc', vars: 'θ = central angle', inputs: [{name: 'theta', label: 'Angle (°)', unit: '°'}, {name: 'r', label: 'Radius (r)', unit: ''}], calc: (theta, r) => ((theta/360) * 2 * Math.PI * r).toFixed(4) },
+            { id: 'm4', name: 'Sector Area', category: 'Circle', formula: 'A = (θ/360°) × πr²', desc: 'Area of sector', vars: 'θ = central angle', inputs: [{name: 'theta', label: 'Angle (°)', unit: '°'}, {name: 'r', label: 'Radius (r)', unit: ''}], calc: (theta, r) => ((theta/360) * Math.PI * r * r).toFixed(4) },
+
+            // TRIANGLE
+            { id: 'm5', name: 'Area of Triangle', category: 'Triangle', formula: 'A = ½ × b × h', desc: 'Area using base and height', vars: 'b = base, h = height', inputs: [{name: 'b', label: 'Base (b)', unit: ''}, {name: 'h', label: 'Height (h)', unit: ''}], calc: (b, h) => (0.5 * b * h).toFixed(4) },
+            { id: 'm6', name: 'Heron\'s Formula', category: 'Triangle', formula: 'A = √(s(s-a)(s-b)(s-c))', desc: 'Area when all sides known', vars: 's = semi-perimeter', inputs: [{name: 'a', label: 'Side a', unit: ''}, {name: 'b', label: 'Side b', unit: ''}, {name: 'c', label: 'Side c', unit: ''}], calc: (a, b, c) => { const s = (a + b + c) / 2; return Math.sqrt(s * (s-a) * (s-b) * (s-c)).toFixed(4); } },
+            { id: 'm7', name: 'Pythagorean Theorem', category: 'Triangle', formula: 'c² = a² + b²', desc: 'Right triangle relationship', vars: 'a, b = legs, c = hypotenuse', inputs: [{name: 'a', label: 'Side a', unit: ''}, {name: 'b', label: 'Side b', unit: ''}], calc: (a, b) => Math.sqrt(a*a + b*b).toFixed(4) },
+
+            // QUADRILATERAL
+            { id: 'm8', name: 'Area of Rectangle', category: 'Quadrilateral', formula: 'A = l × b', desc: 'Area of rectangle', vars: 'l = length, b = breadth', inputs: [{name: 'l', label: 'Length (l)', unit: ''}, {name: 'b', label: 'Breadth (b)', unit: ''}], calc: (l, b) => (l * b).toFixed(4) },
+            { id: 'm9', name: 'Area of Trapezium', category: 'Quadrilateral', formula: 'A = ½ × (a + b) × h', desc: 'Area of trapezium', vars: 'a, b = parallel sides', inputs: [{name: 'a', label: 'Side a', unit: ''}, {name: 'b', label: 'Side b', unit: ''}, {name: 'h', label: 'Height (h)', unit: ''}], calc: (a, b, h) => (0.5 * (a + b) * h).toFixed(4) },
+            { id: 'm10', name: 'Area of Rhombus', category: 'Quadrilateral', formula: 'A = ½ × d₁ × d₂', desc: 'Area using diagonals', vars: 'd₁, d₂ = diagonals', inputs: [{name: 'd1', label: 'Diagonal 1', unit: ''}, {name: 'd2', label: 'Diagonal 2', unit: ''}], calc: (d1, d2) => (0.5 * d1 * d2).toFixed(4) },
+
+            // CUBE
+            { id: 'm11', name: 'Cube - Volume', category: 'Cube', formula: 'V = a³', desc: 'Volume of cube', vars: 'a = side', inputs: [{name: 'a', label: 'Side (a)', unit: ''}], calc: (a) => (a * a * a).toFixed(4) },
+            { id: 'm12', name: 'Cube - Surface Area', category: 'Cube', formula: 'SA = 6a²', desc: 'Total surface area', vars: 'a = side', inputs: [{name: 'a', label: 'Side (a)', unit: ''}], calc: (a) => (6 * a * a).toFixed(4) },
+            { id: 'm13', name: 'Cube - Lateral Surface Area', category: 'Cube', formula: 'LSA = 4a²', desc: 'Lateral surface area', vars: 'a = side', inputs: [{name: 'a', label: 'Side (a)', unit: ''}], calc: (a) => (4 * a * a).toFixed(4) },
+
+            // CUBOID
+            { id: 'm14', name: 'Cuboid - Volume', category: 'Cuboid', formula: 'V = l × b × h', desc: 'Volume of cuboid', vars: 'l = length, b = breadth, h = height', inputs: [{name: 'l', label: 'Length', unit: ''}, {name: 'b', label: 'Breadth', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (l, b, h) => (l * b * h).toFixed(4) },
+            { id: 'm15', name: 'Cuboid - Surface Area', category: 'Cuboid', formula: 'SA = 2(lb + bh + hl)', desc: 'Total surface area', vars: 'l, b, h = dimensions', inputs: [{name: 'l', label: 'Length', unit: ''}, {name: 'b', label: 'Breadth', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (l, b, h) => (2 * (l*b + b*h + h*l)).toFixed(4) },
+            { id: 'm16', name: 'Cuboid - Lateral Surface Area', category: 'Cuboid', formula: 'LSA = 2h(l + b)', desc: 'Lateral surface area', vars: 'l, b, h = dimensions', inputs: [{name: 'l', label: 'Length', unit: ''}, {name: 'b', label: 'Breadth', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (l, b, h) => (2 * h * (l + b)).toFixed(4) },
+
+            // CYLINDER
+            { id: 'm17', name: 'Cylinder - Volume', category: 'Cylinder', formula: 'V = πr²h', desc: 'Volume of cylinder', vars: 'r = radius, h = height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (r, h) => (Math.PI * r * r * h).toFixed(4) },
+            { id: 'm18', name: 'Cylinder - Total Surface Area', category: 'Cylinder', formula: 'SA = 2πr(r + h)', desc: 'Total surface area', vars: 'r = radius, h = height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (r, h) => (2 * Math.PI * r * (r + h)).toFixed(4) },
+            { id: 'm19', name: 'Cylinder - Lateral Surface Area', category: 'Cylinder', formula: 'LSA = 2πrh', desc: 'Curved surface area', vars: 'r = radius, h = height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (r, h) => (2 * Math.PI * r * h).toFixed(4) },
+
+            // CONE
+            { id: 'm20', name: 'Cone - Volume', category: 'Cone', formula: 'V = ⅓πr²h', desc: 'Volume of cone', vars: 'r = radius, h = height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (r, h) => ((1/3) * Math.PI * r * r * h).toFixed(4) },
+            { id: 'm21', name: 'Cone - Slant Height', category: 'Cone', formula: 'l = √(r² + h²)', desc: 'Slant height', vars: 'r = radius, h = height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'h', label: 'Height', unit: ''}], calc: (r, h) => Math.sqrt(r*r + h*h).toFixed(4) },
+            { id: 'm22', name: 'Cone - Total Surface Area', category: 'Cone', formula: 'SA = πr(r + l)', desc: 'Total surface area', vars: 'r = radius, l = slant height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'l', label: 'Slant Height', unit: ''}], calc: (r, l) => (Math.PI * r * (r + l)).toFixed(4) },
+            { id: 'm23', name: 'Cone - Lateral Surface Area', category: 'Cone', formula: 'LSA = πrl', desc: 'Curved surface area', vars: 'r = radius, l = slant height', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'l', label: 'Slant Height', unit: ''}], calc: (r, l) => (Math.PI * r * l).toFixed(4) },
+
+            // SPHERE & HEMISPHERE
+            { id: 'm24', name: 'Sphere - Volume', category: 'Sphere', formula: 'V = ⁴⁄₃πr³', desc: 'Volume of sphere', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius', unit: ''}], calc: (r) => ((4/3) * Math.PI * r * r * r).toFixed(4) },
+            { id: 'm25', name: 'Sphere - Surface Area', category: 'Sphere', formula: 'SA = 4πr²', desc: 'Surface area', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius', unit: ''}], calc: (r) => (4 * Math.PI * r * r).toFixed(4) },
+            { id: 'm26', name: 'Hemisphere - Volume', category: 'Hemisphere', formula: 'V = ⅔πr³', desc: 'Volume of hemisphere', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius', unit: ''}], calc: (r) => ((2/3) * Math.PI * r * r * r).toFixed(4) },
+            { id: 'm27', name: 'Hemisphere - Total Surface Area', category: 'Hemisphere', formula: 'SA = 3πr²', desc: 'Total surface area', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius', unit: ''}], calc: (r) => (3 * Math.PI * r * r).toFixed(4) },
+            { id: 'm28', name: 'Hemisphere - Curved Surface Area', category: 'Hemisphere', formula: 'CSA = 2πr²', desc: 'Curved surface area', vars: 'r = radius', inputs: [{name: 'r', label: 'Radius', unit: ''}], calc: (r) => (2 * Math.PI * r * r).toFixed(4) },
+
+            // FRUSTUM
+            { id: 'm29', name: 'Frustum - Volume', category: 'Frustum', formula: 'V = ⅓πh(r₁² + r₂² + r₁r₂)', desc: 'Volume of frustum', vars: 'h = height, r₁, r₂ = radii', inputs: [{name: 'h', label: 'Height', unit: ''}, {name: 'r1', label: 'Radius 1', unit: ''}, {name: 'r2', label: 'Radius 2', unit: ''}], calc: (h, r1, r2) => ((1/3) * Math.PI * h * (r1*r1 + r2*r2 + r1*r2)).toFixed(4) },
+
+            // ARITHMETIC PROGRESSION
+            { id: 'm30', name: 'AP - nth Term', category: 'AP', formula: 'aₙ = a + (n-1)d', desc: 'nth term of AP', vars: 'a = first, d = difference', inputs: [{name: 'a', label: 'First Term', unit: ''}, {name: 'n', label: 'Term Number', unit: ''}, {name: 'd', label: 'Difference', unit: ''}], calc: (a, n, d) => (a + (n-1)*d).toFixed(4) },
+            { id: 'm31', name: 'AP - Sum (n terms)', category: 'AP', formula: 'Sₙ = n/2 × (2a + (n-1)d)', desc: 'Sum of n terms', vars: 'a = first, d = difference', inputs: [{name: 'a', label: 'First Term', unit: ''}, {name: 'n', label: 'Number of Terms', unit: ''}, {name: 'd', label: 'Difference', unit: ''}], calc: (a, n, d) => ((n/2) * (2*a + (n-1)*d)).toFixed(4) },
+            { id: 'm32', name: 'AP - Sum (last term)', category: 'AP', formula: 'Sₙ = n/2 × (a + l)', desc: 'Sum using last term', vars: 'a = first, l = last', inputs: [{name: 'a', label: 'First Term', unit: ''}, {name: 'l', label: 'Last Term', unit: ''}, {name: 'n', label: 'Number of Terms', unit: ''}], calc: (a, l, n) => ((n/2) * (a + l)).toFixed(4) },
+
+            // COORDINATE GEOMETRY
+            { id: 'm33', name: 'Distance Formula', category: 'Coordinate Geometry', formula: 'd = √((x₂-x₁)² + (y₂-y₁)²)', desc: 'Distance between points', vars: 'Points: (x₁,y₁), (x₂,y₂)', inputs: [{name: 'x1', label: 'x₁', unit: ''}, {name: 'y1', label: 'y₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}], calc: (x1, y1, x2, y2) => Math.sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1)).toFixed(4) },
+            { id: 'm34', name: 'Midpoint Formula', category: 'Coordinate Geometry', formula: 'M = ((x₁+x₂)/2, (y₁+y₂)/2)', desc: 'Midpoint of segment', vars: 'Points: (x₁,y₁), (x₂,y₂)', inputs: [{name: 'x1', label: 'x₁', unit: ''}, {name: 'y1', label: 'y₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}], calc: (x1, y1, x2, y2) => `(${((x1+x2)/2).toFixed(2)}, ${((y1+y2)/2).toFixed(2)})` },
+            { id: 'm35', name: 'Section Formula', category: 'Coordinate Geometry', formula: 'P = ((m·x₂+n·x₁)/(m+n), (m·y₂+n·y₁)/(m+n))', desc: 'Point dividing segment', vars: 'm:n = ratio', inputs: [{name: 'x1', label: 'x₁', unit: ''}, {name: 'y1', label: 'y₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}, {name: 'm', label: 'Ratio m', unit: ''}, {name: 'n', label: 'Ratio n', unit: ''}], calc: (x1, y1, x2, y2, m, n) => `(${((m*x2+n*x1)/(m+n)).toFixed(2)}, ${((m*y2+n*y1)/(m+n)).toFixed(2)})` },
+            { id: 'm36', name: 'Slope of Line', category: 'Coordinate Geometry', formula: 'm = (y₂-y₁)/(x₂-x₁)', desc: 'Slope between points', vars: 'Points: (x₁,y₁), (x₂,y₂)', inputs: [{name: 'y1', label: 'y₁', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}, {name: 'x1', label: 'x₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}], calc: (y1, y2, x1, x2) => ((y2-y1)/(x2-x1)).toFixed(4) },
+            { id: 'm37', name: 'Triangle Area (Coordinates)', category: 'Coordinate Geometry', formula: 'A = ½|x₁(y₂-y₃) + x₂(y₃-y₁) + x₃(y₁-y₂)|', desc: 'Area using coordinates', vars: 'Vertices: A(x₁,y₁), B(x₂,y₂), C(x₃,y₃)', inputs: [{name: 'x1', label: 'x₁', unit: ''}, {name: 'y1', label: 'y₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}, {name: 'x3', label: 'x₃', unit: ''}, {name: 'y3', label: 'y₃', unit: ''}], calc: (x1, y1, x2, y2, x3, y3) => Math.abs(x1*(y2-y3) + x2*(y3-y1) + x3*(y1-y2)) / 2 },
+
+            // QUADRATIC EQUATIONS
+            { id: 'm38', name: 'Quadratic Formula', category: 'Quadratic Equations', formula: 'x = (-b ± √(b²-4ac)) / 2a', desc: 'Solutions for ax²+bx+c=0', vars: 'a, b, c = coefficients', inputs: [{name: 'a', label: 'Coefficient a', unit: ''}, {name: 'b', label: 'Coefficient b', unit: ''}, {name: 'c', label: 'Coefficient c', unit: ''}], calc: (a, b, c) => { const disc = b*b - 4*a*c; if(disc < 0) return 'No real roots'; const x1 = (-b + Math.sqrt(disc)) / (2*a); const x2 = (-b - Math.sqrt(disc)) / (2*a); return `x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}`; } },
+            { id: 'm39', name: 'Discriminant', category: 'Quadratic Equations', formula: 'D = b² - 4ac', desc: 'Determines nature of roots', vars: 'D = discriminant', inputs: [{name: 'a', label: 'Coefficient a', unit: ''}, {name: 'b', label: 'Coefficient b', unit: ''}, {name: 'c', label: 'Coefficient c', unit: ''}], calc: (a, b, c) => { const D = b*b - 4*a*c; let nature = ''; if(D > 0) nature = ' → Real distinct'; else if(D === 0) nature = ' → Real equal'; else nature = ' → Complex'; return `D = ${D}${nature}`; } },
+
+            // POLYNOMIALS
+            { id: 'm40', name: 'Sum of Zeros', category: 'Polynomials', formula: 'Sum = -b/a', desc: 'For ax² + bx + c = 0', vars: 'a, b = coefficients', inputs: [{name: 'a', label: 'Coefficient a', unit: ''}, {name: 'b', label: 'Coefficient b', unit: ''}], calc: (a, b) => (-b/a).toFixed(4) },
+            { id: 'm41', name: 'Product of Zeros', category: 'Polynomials', formula: 'Product = c/a', desc: 'For ax² + bx + c = 0', vars: 'a, c = coefficients', inputs: [{name: 'a', label: 'Coefficient a', unit: ''}, {name: 'c', label: 'Coefficient c', unit: ''}], calc: (a, c) => (c/a).toFixed(4) },
+
+            // STATISTICS
+            { id: 'm42', name: 'Mean', category: 'Statistics', formula: 'Mean = Σx / n', desc: 'Average of data', vars: 'Σx = sum, n = count', inputs: [{name: 'sum', label: 'Sum of data', unit: ''}, {name: 'n', label: 'Number of items', unit: ''}], calc: (sum, n) => (sum / n).toFixed(4) },
+            { id: 'm43', name: 'Median Position', category: 'Statistics', formula: 'Position = (n+1)/2', desc: 'Central value position', vars: 'n = number of observations', inputs: [{name: 'n', label: 'Number of items', unit: ''}], calc: (n) => (n % 2 === 0 ? `(${n/2} + ${n/2+1})/2` : `${(n+1)/2}`) },
+
+            // PROBABILITY
+            { id: 'm44', name: 'Probability', category: 'Probability', formula: 'P(E) = Favorable / Total', desc: 'Basic probability', vars: '0 ≤ P(E) ≤ 1', inputs: [{name: 'favorable', label: 'Favorable outcomes', unit: ''}, {name: 'total', label: 'Total outcomes', unit: ''}], calc: (favorable, total) => (favorable / total).toFixed(4) },
+            { id: 'm45', name: 'Complementary Probability', category: 'Probability', formula: 'P(E\') = 1 - P(E)', desc: 'Probability of not occurring', vars: 'P(E\') = complement', inputs: [{name: 'pe', label: 'P(E)', unit: ''}], calc: (pe) => (1 - pe).toFixed(4) },
+
+            // PERCENTAGE & BASICS
+            { id: 'm46', name: 'Percentage', category: 'Basics', formula: 'P = (Part/Whole) × 100', desc: 'Calculate percentage', vars: 'Percentage value', inputs: [{name: 'part', label: 'Part', unit: ''}, {name: 'whole', label: 'Whole', unit: ''}], calc: (part, whole) => ((part / whole) * 100).toFixed(2) },
+            { id: 'm47', name: 'Simple Interest', category: 'Basics', formula: 'SI = (P × R × T) / 100', desc: 'Simple interest', vars: 'P = principal, R = rate, T = time', inputs: [{name: 'P', label: 'Principal', unit: ''}, {name: 'R', label: 'Rate (%)', unit: ''}, {name: 'T', label: 'Time (years)', unit: ''}], calc: (P, R, T) => ((P * R * T) / 100).toFixed(2) },
+            { id: 'm48', name: 'Compound Interest Amount', category: 'Basics', formula: 'A = P(1 + r/100)ⁿ', desc: 'Compound interest amount', vars: 'P = principal, r = rate, n = periods', inputs: [{name: 'P', label: 'Principal', unit: ''}, {name: 'r', label: 'Rate (%)', unit: ''}, {name: 'n', label: 'Time periods', unit: ''}], calc: (P, r, n) => (P * Math.pow(1 + r/100, n)).toFixed(2) },
+
+            // LINEAR EQUATIONS
+            { id: 'm49', name: 'Linear Equation - Graph', category: 'Linear Equations', formula: 'ax + by + c = 0', desc: 'General form of line', vars: 'a, b, c = constants', inputs: [], calc: () => 'Graph: straight line' },
+            { id: 'm50', name: 'Collinearity Check', category: 'Linear Equations', formula: 'Area = ½|x₁(y₂-y₃) + x₂(y₃-y₁) + x₃(y₁-y₂)|', desc: 'Points collinear if area = 0', vars: 'Three points collinear', inputs: [{name: 'x1', label: 'x₁', unit: ''}, {name: 'y1', label: 'y₁', unit: ''}, {name: 'x2', label: 'x₂', unit: ''}, {name: 'y2', label: 'y₂', unit: ''}, {name: 'x3', label: 'x₃', unit: ''}, {name: 'y3', label: 'y₃', unit: ''}], calc: (x1, y1, x2, y2, x3, y3) => Math.abs(x1*(y2-y3) + x2*(y3-y1) + x3*(y1-y2)) / 2 },
+
+            // REAL NUMBERS
+            { id: 'm51', name: 'Euclid\'s Division', category: 'Real Numbers', formula: 'a = bq + r', desc: 'Division algorithm', vars: 'a = dividend, b = divisor, q = quotient, r = remainder', inputs: [{name: 'a', label: 'Dividend', unit: ''}, {name: 'b', label: 'Divisor', unit: ''}], calc: (a, b) => { const q = Math.floor(a / b); const r = a % b; return `q = ${q}, r = ${r}`; } },
+
+            // SIMILAR TRIANGLES
+            { id: 'm52', name: 'Similar Triangles - Area Ratio', category: 'Triangles', formula: 'Area₁/Area₂ = (Side₁/Side₂)²', desc: 'Area ratio of similar triangles', vars: 'Ratio of corresponding sides squared', inputs: [{name: 's1', label: 'Side 1', unit: ''}, {name: 's2', label: 'Side 2', unit: ''}], calc: (s1, s2) => ((s1/s2) * (s1/s2)).toFixed(4) },
+
+            // BASIC GEOMETRY
+            { id: 'm53', name: 'Perimeter of Rectangle', category: 'Basics', formula: 'P = 2(l + b)', desc: 'Perimeter of rectangle', vars: 'l = length, b = breadth', inputs: [{name: 'l', label: 'Length', unit: ''}, {name: 'b', label: 'Breadth', unit: ''}], calc: (l, b) => (2 * (l + b)).toFixed(4) },
+            { id: 'm54', name: 'Perimeter of Square', category: 'Basics', formula: 'P = 4a', desc: 'Perimeter of square', vars: 'a = side', inputs: [{name: 'a', label: 'Side', unit: ''}], calc: (a) => (4 * a).toFixed(4) },
+            { id: 'm55', name: 'Diagonal of Square', category: 'Basics', formula: 'd = a√2', desc: 'Diagonal of square', vars: 'a = side', inputs: [{name: 'a', label: 'Side', unit: ''}], calc: (a) => (a * Math.sqrt(2)).toFixed(4) },
+
+            // TANGENT & SECANT
+            { id: 'm56', name: 'Tangent-Secant Theorem', category: 'Circle', formula: 'PA² = PB × PC', desc: 'Power of a point', vars: 'PA = tangent, PB, PC = secant', inputs: [{name: 'PB', label: 'Secant segment 1', unit: ''}, {name: 'PC', label: 'Secant segment 2', unit: ''}], calc: (PB, PC) => Math.sqrt(PB * PC).toFixed(4) },
+
+            // CHORD FORMULAS
+            { id: 'm57', name: 'Chord Length', category: 'Circle', formula: 'l = 2√(r² - d²)', desc: 'Length of chord', vars: 'r = radius, d = distance from center', inputs: [{name: 'r', label: 'Radius', unit: ''}, {name: 'd', label: 'Distance from center', unit: ''}], calc: (r, d) => (2 * Math.sqrt(r*r - d*d)).toFixed(4) },
+
+            // LINEAR PAIR & ANGLES
+            { id: 'm58', name: 'Angle in Semi-circle', category: 'Circle', formula: 'Angle = 90°', desc: 'Angle subtended by diameter', vars: 'Always 90 degrees', inputs: [], calc: () => '90°' },
+
+            // MENSURATION MISC
+            { id: 'm59', name: 'Volume Ratio (Similar Solids)', category: 'Geometry', formula: 'V₁/V₂ = (a₁/a₂)³', desc: 'Volume ratio of similar solids', vars: 'Ratio of corresponding edges cubed', inputs: [{name: 'a1', label: 'Edge 1', unit: ''}, {name: 'a2', label: 'Edge 2', unit: ''}], calc: (a1, a2) => ((a1/a2) * (a1/a2) * (a1/a2)).toFixed(4) },
+
+            // AREA RATIO
+            { id: 'm60', name: 'Area Ratio (Similar Figures)', category: 'Geometry', formula: 'A₁/A₂ = (Side₁/Side₂)²', desc: 'Area ratio formula', vars: 'Square of side ratio', inputs: [{name: 's1', label: 'Side 1', unit: ''}, {name: 's2', label: 'Side 2', unit: ''}], calc: (s1, s2) => ((s1/s2) * (s1/s2)).toFixed(4) },
+
+            // EXTRA FORMULAS
+            { id: 'm61', name: 'Speed, Distance, Time', category: 'Basics', formula: 'Speed = Distance / Time', desc: 'Basic motion formula', vars: 'Speed in m/s or km/h', inputs: [{name: 'd', label: 'Distance', unit: ''}, {name: 't', label: 'Time', unit: ''}], calc: (d, t) => (d / t).toFixed(4) },
+            { id: 'm62', name: 'Average', category: 'Statistics', formula: 'Average = Sum / Count', desc: 'Calculate average', vars: 'Sum of all values', inputs: [{name: 'sum', label: 'Sum', unit: ''}, {name: 'count', label: 'Count', unit: ''}], calc: (sum, count) => (sum / count).toFixed(4) },
+            { id: 'm63', name: 'Profit Loss', category: 'Basics', formula: 'Profit = SP - CP', desc: 'Selling price minus cost price', vars: 'SP = selling, CP = cost', inputs: [{name: 'SP', label: 'Selling Price', unit: ''}, {name: 'CP', label: 'Cost Price', unit: ''}], calc: (SP, CP) => (SP - CP).toFixed(2) },
+            { id: 'm64', name: 'Profit Percent', category: 'Basics', formula: 'Profit% = (Profit/CP) × 100', desc: 'Profit percentage', vars: 'Profit/CP × 100', inputs: [{name: 'profit', label: 'Profit', unit: ''}, {name: 'CP', label: 'Cost Price', unit: ''}], calc: (profit, CP) => ((profit / CP) * 100).toFixed(2) },
+            { id: 'm65', name: 'HCF & LCM', category: 'Real Numbers', formula: 'HCF × LCM = a × b', desc: 'Relationship of HCF and LCM', vars: 'For two numbers a and b', inputs: [], calc: () => 'HCF(a,b) × LCM(a,b) = a × b' },
+            { id: 'm66', name: 'Rational Numbers', category: 'Real Numbers', formula: 'Between any two rationals, infinite rationals exist', desc: 'Density property', vars: 'Property of rational numbers', inputs: [], calc: () => 'Infinite rationals between any two numbers' }
+        ];
+
+        const scienceFormulas = [
+            // LIGHT & OPTICS
+            { id: 's1', name: 'Mirror Formula', category: 'Light & Optics', formula: '1/f = 1/u + 1/v', desc: 'Spherical mirror relationship', vars: 'f = focal length, u = object distance, v = image distance', inputs: [{name: 'u', label: 'Object distance (u)', unit: 'cm'}, {name: 'v', label: 'Image distance (v)', unit: 'cm'}], calc: (u, v) => (1 / (1/u + 1/v)).toFixed(4) },
+            { id: 's2', name: 'Lens Formula', category: 'Light & Optics', formula: '1/f = 1/u + 1/v', desc: 'Lens relationship', vars: 'f = focal length', inputs: [{name: 'u', label: 'Object distance (u)', unit: 'cm'}, {name: 'v', label: 'Image distance (v)', unit: 'cm'}], calc: (u, v) => (1 / (1/u + 1/v)).toFixed(4) },
+            { id: 's3', name: 'Magnification', category: 'Light & Optics', formula: 'm = -v/u = h₂/h₁', desc: 'Magnification by optical elements', vars: 'm = magnification', inputs: [{name: 'v', label: 'Image distance (v)', unit: 'cm'}, {name: 'u', label: 'Object distance (u)', unit: 'cm'}], calc: (v, u) => (-v / u).toFixed(4) },
+            { id: 's4', name: 'Power of Lens', category: 'Light & Optics', formula: 'P = 1/f (f in meters)', desc: 'Power in diopters', vars: 'P = power (D)', inputs: [{name: 'f', label: 'Focal length (m)', unit: 'm'}], calc: (f) => (1 / f).toFixed(4) },
+            { id: 's5', name: 'Refractive Index', category: 'Light & Optics', formula: 'n = c/v', desc: 'Speed ratio', vars: 'c = speed in vacuum, v = speed in medium', inputs: [{name: 'v', label: 'Speed in medium', unit: 'm/s'}], calc: (v) => (3e8 / v).toFixed(4) },
+            { id: 's6', name: 'Snell\'s Law', category: 'Light & Optics', formula: 'n₁sinθ₁ = n₂sinθ₂', desc: 'Refraction formula', vars: 'n = refractive index, θ = angle', inputs: [{name: 'n1', label: 'n₁', unit: ''}, {name: 'theta1', label: 'θ₁ (°)', unit: '°'}, {name: 'n2', label: 'n₂', unit: ''}], calc: (n1, theta1, n2) => { const rad = theta1 * Math.PI / 180; const sinTheta2 = (n1 * Math.sin(rad)) / n2; return (Math.asin(sinTheta2) * 180 / Math.PI).toFixed(2); } },
+            { id: 's7', name: 'Critical Angle', category: 'Light & Optics', formula: 'sinθc = n₂/n₁', desc: 'For total internal reflection', vars: 'θc = critical angle', inputs: [{name: 'n1', label: 'n₁ (denser)', unit: ''}, {name: 'n2', label: 'n₂ (rarer)', unit: ''}], calc: (n1, n2) => (Math.asin(n2/n1) * 180 / Math.PI).toFixed(2) },
+            { id: 's8', name: 'Wavelength & Frequency', category: 'Light & Optics', formula: 'c = λ × ν', desc: 'Speed of light', vars: 'c = 3×10⁸ m/s', inputs: [{name: 'lambda', label: 'Wavelength (m)', unit: 'm'}], calc: (lambda) => (3e8 / lambda).toExponential(4) },
+
+            // ELECTRICITY
+            { id: 's9', name: 'Ohm\'s Law', category: 'Electricity', formula: 'V = I × R', desc: 'Voltage-Current-Resistance', vars: 'V = voltage, I = current, R = resistance', inputs: [{name: 'I', label: 'Current (A)', unit: 'A'}, {name: 'R', label: 'Resistance (Ω)', unit: 'Ω'}], calc: (I, R) => (I * R).toFixed(4) },
+            { id: 's10', name: 'Power (Electrical)', category: 'Electricity', formula: 'P = V × I = I²R = V²/R', desc: 'Electrical power', vars: 'P = power (W)', inputs: [{name: 'V', label: 'Voltage (V)', unit: 'V'}, {name: 'I', label: 'Current (A)', unit: 'A'}], calc: (V, I) => (V * I).toFixed(4) },
+            { id: 's11', name: 'Electrical Energy', category: 'Electricity', formula: 'E = P × t', desc: 'Energy consumed', vars: 'E = energy (J)', inputs: [{name: 'P', label: 'Power (W)', unit: 'W'}, {name: 't', label: 'Time (s)', unit: 's'}], calc: (P, t) => (P * t).toFixed(4) },
+            { id: 's12', name: 'Heat (Joule\'s Law)', category: 'Electricity', formula: 'H = I²Rt', desc: 'Heat generated', vars: 'H = heat (J)', inputs: [{name: 'I', label: 'Current (A)', unit: 'A'}, {name: 'R', label: 'Resistance (Ω)', unit: 'Ω'}, {name: 't', label: 'Time (s)', unit: 's'}], calc: (I, R, t) => (I * I * R * t).toFixed(4) },
+            { id: 's13', name: 'Resistivity', category: 'Electricity', formula: 'R = ρL/A', desc: 'Resistance from resistivity', vars: 'ρ = resistivity, L = length, A = area', inputs: [{name: 'rho', label: 'Resistivity (Ω⋅m)', unit: 'Ω⋅m'}, {name: 'L', label: 'Length (m)', unit: 'm'}, {name: 'A', label: 'Area (m²)', unit: 'm²'}], calc: (rho, L, A) => (rho * L / A).toFixed(4) },
+            { id: 's14', name: 'Series Resistance', category: 'Electricity', formula: 'Rₜ = R₁ + R₂ + R₃', desc: 'Total resistance in series', vars: 'Add all resistances', inputs: [{name: 'r1', label: 'R₁ (Ω)', unit: 'Ω'}, {name: 'r2', label: 'R₂ (Ω)', unit: 'Ω'}, {name: 'r3', label: 'R₃ (Ω)', unit: 'Ω'}], calc: (r1, r2, r3) => (r1 + r2 + r3).toFixed(4) },
+            { id: 's15', name: 'Parallel Resistance', category: 'Electricity', formula: '1/Rₜ = 1/R₁ + 1/R₂', desc: 'Total resistance in parallel', vars: 'Reciprocals sum', inputs: [{name: 'r1', label: 'R₁ (Ω)', unit: 'Ω'}, {name: 'r2', label: 'R₂ (Ω)', unit: 'Ω'}], calc: (r1, r2) => (1 / (1/r1 + 1/r2)).toFixed(4) },
+            { id: 's16', name: 'EMF & Terminal Voltage', category: 'Electricity', formula: 'V = E - Ir', desc: 'Terminal voltage with internal resistance', vars: 'E = EMF, I = current, r = internal resistance', inputs: [{name: 'E', label: 'EMF (V)', unit: 'V'}, {name: 'I', label: 'Current (A)', unit: 'A'}, {name: 'r', label: 'Internal r (Ω)', unit: 'Ω'}], calc: (E, I, r) => (E - I*r).toFixed(4) },
+
+            // CHEMISTRY
+            { id: 's17', name: 'Molar Mass', category: 'Chemistry', formula: 'M = mass / moles', desc: 'Molar mass calculation', vars: 'Mass in grams, moles of substance', inputs: [{name: 'mass', label: 'Mass (g)', unit: 'g'}, {name: 'moles', label: 'Moles (mol)', unit: 'mol'}], calc: (mass, moles) => (mass / moles).toFixed(4) },
+            { id: 's18', name: 'Number of Particles', category: 'Chemistry', formula: 'N = n × Nₐ', desc: 'Using Avogadro\'s number', vars: 'Nₐ = 6.022×10²³', inputs: [{name: 'n', label: 'Moles', unit: 'mol'}], calc: (n) => (n * 6.022e23).toExponential(4) },
+            { id: 's19', name: 'Molarity', category: 'Chemistry', formula: 'M = moles / Volume (L)', desc: 'Molarity calculation', vars: 'M = mol/L', inputs: [{name: 'moles', label: 'Moles (n)', unit: 'mol'}, {name: 'volume', label: 'Volume (L)', unit: 'L'}], calc: (moles, volume) => (moles / volume).toFixed(4) },
+            { id: 's20', name: 'pH Formula', category: 'Chemistry', formula: 'pH = -log₁₀[H⁺]', desc: 'Acidity measure', vars: '[H⁺] = H ion concentration', inputs: [{name: 'h', label: '[H⁺] (mol/L)', unit: 'mol/L'}], calc: (h) => (-Math.log10(h)).toFixed(4) },
+            { id: 's21', name: 'pOH Formula', category: 'Chemistry', formula: 'pOH = -log₁₀[OH⁻]', desc: 'Basicity measure', vars: '[OH⁻] = OH ion concentration', inputs: [{name: 'oh', label: '[OH⁻] (mol/L)', unit: 'mol/L'}], calc: (oh) => (-Math.log10(oh)).toFixed(4) },
+            { id: 's22', name: 'pH + pOH Relationship', category: 'Chemistry', formula: 'pH + pOH = 14', desc: 'At 25°C', vars: 'In aqueous solutions', inputs: [{name: 'pH', label: 'pH value', unit: ''}], calc: (pH) => (14 - pH).toFixed(4) },
+
+            // CONSTANTS
+            { id: 's23', name: 'Speed of Light', category: 'Constants', formula: 'c = 3 × 10⁸ m/s', desc: 'Speed in vacuum', vars: 'Constant', inputs: [], calc: () => '3.00 × 10⁸ m/s' },
+            { id: 's24', name: 'Avogadro\'s Number', category: 'Constants', formula: 'Nₐ = 6.022 × 10²³', desc: 'Particles per mole', vars: 'Constant', inputs: [], calc: () => '6.022 × 10²³ mol⁻¹' },
+            { id: 's25', name: 'Planck\'s Constant', category: 'Constants', formula: 'h = 6.63 × 10⁻³⁴ J⋅s', desc: 'Quantum constant', vars: 'Constant', inputs: [], calc: () => '6.63 × 10⁻³⁴ J⋅s' },
+            { id: 's26', name: 'Elementary Charge', category: 'Constants', formula: 'e = 1.6 × 10⁻¹⁹ C', desc: 'Electron charge', vars: 'Constant', inputs: [], calc: () => '1.6 × 10⁻¹⁹ C' },
+
+            // CONVERSIONS
+            { id: 's27', name: 'kWh to Joules', category: 'Conversions', formula: '1 kWh = 3.6 × 10⁶ J', desc: 'Energy conversion', vars: 'Electricity billing unit', inputs: [{name: 'kwh', label: 'Energy (kWh)', unit: 'kWh'}], calc: (kwh) => (kwh * 3.6e6).toExponential(4) },
+            { id: 's28', name: 'Calorie to Joules', category: 'Conversions', formula: '1 cal = 4.186 J', desc: 'Heat energy conversion', vars: 'Constant', inputs: [{name: 'cal', label: 'Energy (cal)', unit: 'cal'}], calc: (cal) => (cal * 4.186).toFixed(4) },
+
+            // BASIC PROPERTIES
+            { id: 's29', name: 'Density', category: 'Properties', formula: 'ρ = m/V', desc: 'Mass per unit volume', vars: 'ρ = density', inputs: [{name: 'm', label: 'Mass (kg)', unit: 'kg'}, {name: 'V', label: 'Volume (m³)', unit: 'm³'}], calc: (m, V) => (m / V).toFixed(4) },
+            { id: 's30', name: 'Pressure', category: 'Properties', formula: 'P = F/A', desc: 'Force per unit area', vars: 'P = pressure (Pa)', inputs: [{name: 'F', label: 'Force (N)', unit: 'N'}, {name: 'A', label: 'Area (m²)', unit: 'm²'}], calc: (F, A) => (F / A).toFixed(4) }
+        ];
+
+        const formulas = { Maths: mathsFormulas, Science: scienceFormulas };
+        let currentSubject = 'Maths';
+        let currentFormulaId = null;
+        let searchTerm = '';
+
+        function renderFormulas() {
+            const grid = document.getElementById('formulasGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            let filtered = formulas[currentSubject];
+            if (searchTerm) {
+                filtered = filtered.filter(f => 
+                    f.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.formula.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            filtered.forEach(f => {
+                const card = document.createElement('div');
+                card.className = 'formula-card';
+                card.innerHTML = `
+                    <h3>${f.name}</h3>
+                    <span class="category">${f.category}</span>
+                    <div class="formula-content">${f.formula}</div>
+                    <p class="formula-description">${f.desc}</p>
+                    <p class="formula-variables">${f.vars}</p>
+                    <button class="use-btn" onclick="openSolver('${f.id}')">Use Solver</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openSolver(id) {
+            currentFormulaId = id;
+            const formula = [...mathsFormulas, ...scienceFormulas].find(f => f.id === id);
+            if (!formula) return;
+
+            document.getElementById('modalTitle').textContent = formula.name;
+            const inputFields = document.getElementById('inputFields');
+            inputFields.innerHTML = '';
+
+            if (formula.inputs.length === 0) {
+                inputFields.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 1rem;">Click Calculate to see the constant value.</p>';
+            } else {
+                formula.inputs.forEach(inp => {
+                    inputFields.innerHTML += `
+                        <div class="input-group">
+                            <label>${inp.label} ${inp.unit ? `(${inp.unit})` : ''}</label>
+                            <input type="number" id="inp_${inp.name}" placeholder="Enter value" step="any">
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('resultBox').classList.remove('show');
+            document.getElementById('solverModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('solverModal').classList.remove('active');
+        }
+
+        function solveFormula() {
+            const formula = [...mathsFormulas, ...scienceFormulas].find(f => f.id === currentFormulaId);
+            if (!formula) return;
+
+            try {
+                let result;
+                if (formula.inputs.length === 0) {
+                    result = formula.calc();
+                } else {
+                    const values = formula.inputs.map(inp => {
+                        const val = parseFloat(document.getElementById(`inp_${inp.name}`).value);
+                        if (isNaN(val)) throw new Error(`Invalid value for ${inp.label}`);
+                        return val;
+                    });
+                    result = formula.calc(...values);
+                }
+
+                document.getElementById('resultLabel').textContent = `Result - ${formula.name}`;
+                document.getElementById('resultValue').textContent = result;
+                
+                let steps = `<strong>Formula:</strong> ${formula.formula}`;
+                if (formula.inputs.length > 0) {
+                    steps += `<br><strong>Values:</strong> `;
+                    formula.inputs.forEach((inp, i) => {
+                        steps += `${inp.name} = ${document.getElementById(`inp_${inp.name}`).value}${i < formula.inputs.length - 1 ? ', ' : ''}`;
+                    });
+                }
+                document.getElementById('resultSteps').innerHTML = steps;
+                document.getElementById('resultBox').classList.add('show');
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentSubject = e.target.dataset.subject;
+                searchTerm = '';
+                document.getElementById('searchInput').value = '';
+                renderFormulas();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderFormulas();
+        });
+
+        document.getElementById('solverModal').addEventListener('click', (e) => {
+            if (e.target.id === 'solverModal') closeModal();
+        });
+
+        renderFormulas();
+    </script>
+</body>
+</html>
